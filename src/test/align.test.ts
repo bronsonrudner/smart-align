@@ -13,7 +13,7 @@ describe('alignLines', () => {
             '  & longertext  & baz',
             '  & x           & qux'
         ];
-        const result = alignLines(input, '&', false);
+        const result = alignLines(input, '&');
         assert.deepEqual(result, expected);
     });
 
@@ -26,20 +26,7 @@ describe('alignLines', () => {
             '&',
             '&',
         ];
-        const result = alignLines(input, '&', false);
-        assert.deepEqual(result, expected);
-    });
-
-    it('first column ignored for equiWidth', () => {
-        const input = [
-            '     &a &a &a',
-            '      &a &aa &a',
-        ];
-        const expected = [
-            '     &a  &a  &a',
-            '     &a  &aa &a',
-        ];
-        const result = alignLines(input, '&', true);
+        const result = alignLines(input, '&');
         assert.deepEqual(result, expected);
     });
 
@@ -52,7 +39,7 @@ describe('alignLines', () => {
             '&a &a',
             '&a',
         ];
-        const result = alignLines(input, '&', true);
+        const result = alignLines(input, '&');
         assert.deepEqual(result, expected);
     });
 });

@@ -24,15 +24,6 @@ export function activate(context: vscode.ExtensionContext) {
             return;
         }
 
-        // Prompt user for equi-width option
-        const equiWidthAnswer = await vscode.window.showQuickPick(['No', 'Yes'], {
-            placeHolder: 'Make all columns equi-width?'
-        });
-        if (!equiWidthAnswer) {
-            return;
-        }
-        const equiWidth = equiWidthAnswer === 'Yes';
-
         let regex: RegExp;
         try {
             regex = new RegExp(regexStr, 'g');
@@ -52,7 +43,7 @@ export function activate(context: vscode.ExtensionContext) {
                     lines.push(editor.document.lineAt(i).text);
                 }
 
-                const alignedLines = alignLines(lines, regexStr, equiWidth);
+                const alignedLines = alignLines(lines, regexStr);
 
                 // Replace lines in editor
                 const range = new vscode.Range(

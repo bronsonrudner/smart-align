@@ -1,6 +1,7 @@
 // The module 'vscode' contains the VS Code extensibility API
 // Import the module and reference it with the alias vscode in your code below
 import * as vscode from 'vscode';
+import { alignLines } from './align';
 
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
@@ -51,34 +52,7 @@ export function activate(context: vscode.ExtensionContext) {
                     lines.push(editor.document.lineAt(i).text);
                 }
 
-                // Split each line by regex and trim
-                const splitLines = lines.map(line => line.split(regex).map(part => part.trim()));
-
-                // Find max width for each column
-                const colWidths: number[] = [];
-                splitLines.forEach(parts => {
-                    parts.forEach((part, idx) => {
-                        colWidths[idx] = Math.max(colWidths[idx] || 0, part.length);
-                    });
-                });
-
-                // If equi-width, set all columns to the max width
-                if (equiWidth && colWidths.length > 0) {
-                    const maxWidth = Math.max(...colWidths);
-                    colWidths.fill(maxWidth);
-                }
-
-                // Build aligned lines
-                const alignedLines = splitLines.map(parts => {
-                    // Pad each part, but remove trailing spaces from the final column
-                    return parts.map((part, idx) => {
-                        // For last column, do not pad
-                        if (idx === parts.length - 1) {
-                            return part;
-                        }
-                        return part.padEnd(colWidths[idx]);
-                    }).join(' ' + regexStr + ' ');
-                });
+                const alignedLines = alignLines(lines, regexStr, equiWidth);
 
                 // Replace lines in editor
                 const range = new vscode.Range(

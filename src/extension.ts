@@ -69,11 +69,16 @@ export function activate(context: vscode.ExtensionContext) {
                 }
 
                 // Build aligned lines
-                const alignedLines = splitLines.map(parts =>
-                    parts.map((part, idx) =>
-                        part.padEnd(colWidths[idx])
-                    ).join(' ' + regexStr + ' ')
-                );
+                const alignedLines = splitLines.map(parts => {
+                    // Pad each part, but remove trailing spaces from the final column
+                    return parts.map((part, idx) => {
+                        // For last column, do not pad
+                        if (idx === parts.length - 1) {
+                            return part;
+                        }
+                        return part.padEnd(colWidths[idx]);
+                    }).join(' ' + regexStr + ' ');
+                });
 
                 // Replace lines in editor
                 const range = new vscode.Range(

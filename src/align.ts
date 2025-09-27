@@ -22,10 +22,12 @@ export function alignLines(
         });
     });
 
-    // If equi-width, set all columns to the max width
-    if (equiWidth && colWidths.length > 0) {
-        const maxWidth = Math.max(...colWidths);
-        colWidths.fill(maxWidth);
+    // If equi-width, set all columns except the first to the max width
+    if (equiWidth && colWidths.length > 1) {
+        const maxWidth = Math.max(...colWidths.slice(1));
+        for (let i = 1; i < colWidths.length; i++) {
+            colWidths[i] = maxWidth;
+        };
     }
 
     // Build aligned lines

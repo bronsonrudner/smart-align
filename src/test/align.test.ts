@@ -17,7 +17,7 @@ describe('alignLines', () => {
         assert.deepEqual(result, expected);
     });
 
-    it('first column in case of ties', () => {
+    it('first row in case of ties', () => {
         const input = [
             '&',
             '  &',
@@ -27,6 +27,19 @@ describe('alignLines', () => {
             '&',
         ];
         const result = alignLines(input, '&', false);
+        assert.deepEqual(result, expected);
+    });
+
+    it('first column ignored for equiWidth', () => {
+        const input = [
+            '     &a &a &a',
+            '      &a &aa &a',
+        ];
+        const expected = [
+            '     &a  &a  &a',
+            '     &a  &aa &a',
+        ];
+        const result = alignLines(input, '&', true);
         assert.deepEqual(result, expected);
     });
 });

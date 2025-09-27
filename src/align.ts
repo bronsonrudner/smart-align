@@ -4,15 +4,21 @@ export function alignLines(
     equiWidth: boolean
 ): string[] {
     const regex = new RegExp(regexStr, 'g');
+    const splitLines = lines.map(line => line.split(regex));
 
-    // Split each line by regex and trim
-    const splitLines = lines.map(line => line.split(regex).map(part => part.trim()));
+    const maxTrimmedColWidths: number[] = [];
+    splitLines.forEach(parts => {
+        parts.forEach((part, idx) => {
+            maxTrimmedColWidths[idx] = Math.max(maxTrimmedColWidths[idx] || 0, part.trimEnd().length);
+        });
+    });
 
-    // Find max width for each column
     const colWidths: number[] = [];
     splitLines.forEach(parts => {
         parts.forEach((part, idx) => {
-            colWidths[idx] = Math.max(colWidths[idx] || 0, part.length);
+            if (colWidths[idx] === undefined && part.trimEnd().length === maxTrimmedColWidths[idx]) {
+                colWidths[idx] = part.length;
+            }
         });
     });
 
@@ -30,8 +36,8 @@ export function alignLines(
             if (idx === parts.length - 1) {
                 return part;
             }
-            return part.padEnd(colWidths[idx]);
-        }).join(' ' + regexStr + ' ');
+            return part.trimEnd().padEnd(colWidths[idx]);
+        }).join(regexStr);
     });
 
     return alignedLines;

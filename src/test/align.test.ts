@@ -42,4 +42,17 @@ describe('alignLines', () => {
         const result = alignLines(input, '&', true);
         assert.deepEqual(result, expected);
     });
+
+    it('unequal items', () => {
+        const input = [
+            '&a &a',
+            '    &a',
+        ];
+        const expected = [
+            '&a &a',
+            '&a',
+        ];
+        const result = alignLines(input, '&', true);
+        assert.deepEqual(result, expected);
+    });
 });

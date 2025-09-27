@@ -14,10 +14,17 @@
   "contributes": {
     "commands": [
       {
-        "command": "smart-align.helloWorld",
-        "title": "Hello World"
+        "command": "smart-align.align",
+        "title": "Align"
       }
-    ]
+    ],
+    "keybindings": [
+    {
+      "command": "smart-align.align",
+      "key": "shift+alt+a",
+      "when": "editorTextFocus"
+    }
+  ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile",

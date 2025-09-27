@@ -5,21 +5,71 @@ import * as vscode from 'vscode';
 // This method is called when your extension is activated
 // Your extension is activated the very first time the command is executed
 export function activate(context: vscode.ExtensionContext) {
+	const align = vscode.commands.registerCommand('smart-align.align', async () => {
+        const editor = vscode.window.activeTextEditor;
+        if (!editor) {
+            return;
+        }
 
-	// Use the console to output diagnostic information (console.log) and errors (console.error)
-	// This line of code will only be executed once when your extension is activated
-	console.log('Congratulations, your extension "smart-align" is now active!');
+		// Get last used regex from globalState, default to '&'
+        const lastRegex = context.globalState.get<string>('smart-align.lastRegex') || '&';
 
-	// The command has been defined in the package.json file
-	// Now provide the implementation of the command with registerCommand
-	// The commandId parameter must match the command field in package.json
-	const disposable = vscode.commands.registerCommand('smart-align.helloWorld', () => {
-		// The code you place here will be executed every time your command is executed
-		// Display a message box to the user
-		vscode.window.showInformationMessage('Hello World from Smart Align!');
-	});
+        // Prompt user for regex
+        const regexStr = await vscode.window.showInputBox({
+            prompt: 'Enter regex to align on (e.g. &, =, \\s{2,})',
+            value: lastRegex
+        });
+        if (!regexStr) {
+            return;
+        }
+		let regex: RegExp;
+        try {
+            regex = new RegExp(regexStr, 'g');
+        } catch (e) {
+            vscode.window.showErrorMessage('Invalid regex: ' + regexStr);
+            return;
+        }
 
-	context.subscriptions.push(disposable);
+        // Save regex for next time
+        context.globalState.update('smart-align.lastRegex', regexStr);
+
+        const selections = editor.selections;
+        editor.edit(editBuilder => {
+            selections.forEach(selection => {
+                const lines: string[] = [];
+                for (let i = selection.start.line; i <= selection.end.line; i++) {
+                    lines.push(editor.document.lineAt(i).text);
+                }
+
+                // Split each line by regex and trim
+                const splitLines = lines.map(line => line.split(regex).map(part => part.trim()));
+
+                // Find max width for each column
+                const colWidths: number[] = [];
+                splitLines.forEach(parts => {
+                    parts.forEach((part, idx) => {
+                        colWidths[idx] = Math.max(colWidths[idx] || 0, part.length);
+                    });
+                });
+
+                // Build aligned lines
+                const alignedLines = splitLines.map(parts =>
+                    parts.map((part, idx) =>
+                        part.padEnd(colWidths[idx])
+                    ).join(' ' + regexStr + ' ')
+                );
+
+                // Replace lines in editor
+                const range = new vscode.Range(
+                    new vscode.Position(selection.start.line, 0),
+                    new vscode.Position(selection.end.line, editor.document.lineAt(selection.end.line).text.length)
+                );
+                editBuilder.replace(range, alignedLines.join('\n'));
+            });
+        });
+    });
+
+    context.subscriptions.push(align);
 }
 
 // This method is called when your extension is deactivated

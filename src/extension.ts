@@ -22,7 +22,17 @@ export function activate(context: vscode.ExtensionContext) {
         if (!regexStr) {
             return;
         }
-		let regex: RegExp;
+
+        // Prompt user for equi-width option
+        const equiWidthAnswer = await vscode.window.showQuickPick(['No', 'Yes'], {
+            placeHolder: 'Make all columns equi-width?'
+        });
+        if (!equiWidthAnswer) {
+            return;
+        }
+        const equiWidth = equiWidthAnswer === 'Yes';
+
+        let regex: RegExp;
         try {
             regex = new RegExp(regexStr, 'g');
         } catch (e) {
@@ -51,6 +61,12 @@ export function activate(context: vscode.ExtensionContext) {
                         colWidths[idx] = Math.max(colWidths[idx] || 0, part.length);
                     });
                 });
+
+                // If equi-width, set all columns to the max width
+                if (equiWidth && colWidths.length > 0) {
+                    const maxWidth = Math.max(...colWidths);
+                    colWidths.fill(maxWidth);
+                }
 
                 // Build aligned lines
                 const alignedLines = splitLines.map(parts =>
